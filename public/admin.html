@@ -51,6 +51,19 @@ input[type=file]{padding:8px}
 #msg.show{opacity:1}
 .preview{width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
 b{color:#fff}
+.dropzone{position:relative;min-height:108px;border:2px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:.2s;margin:6px 0 2px}
+.dropzone:hover{border-color:var(--gold);background:rgba(217,162,75,.08)}
+.dropzone.drag{border-color:var(--gold);background:rgba(217,162,75,.14)}
+.dz-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.dz-hint{text-align:center;color:var(--muted);pointer-events:none;padding:16px}
+.dz-hint svg{color:var(--gold-l);margin-bottom:6px}
+.dz-hint b{display:block;color:#fff;font-size:13px;margin-bottom:3px}
+.dz-hint small{font-size:11px}
+.dz-prev{display:flex;align-items:center;gap:14px;padding:12px;pointer-events:none;width:100%;justify-content:center}
+.dz-prev img{object-fit:cover;border-radius:10px;border:1px solid var(--line);width:84px;height:84px}
+.dz-prev span{pointer-events:auto;background:rgba(255,80,80,.18);color:#ffb3b3;border:1px solid rgba(255,80,80,.4);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;position:relative;z-index:2}
+.dz-prev span:hover{background:rgba(255,80,80,.3)}
+.dz-prev.hide,.dz-hint.hide{display:none}
 @media(max-width:600px){.row,.link-row{grid-template-columns:1fr}.top{flex-wrap:wrap;gap:6px}}
 </style>
 </head>
@@ -102,11 +115,21 @@ b{color:#fff}
         </div>
         <div class="row"><div><label>Discount price (optional)</label><input id="pSale" type="number" min="0" placeholder="Khali = sale nahi"></div><div><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;color:#fff"><input type="checkbox" id="pNew"> Show in “New In”</label></div></div>
         <label>Description (optional)</label><textarea id="pDesc" rows="2" placeholder="Fabric, colour, size details..."></textarea>
-        <label>Product image (upload)</label>
-        <input type="file" id="pFile" accept="image/*">
+        <label>Product photo</label>
+        <div class="dropzone" id="pDrop">
+          <input type="file" id="pFile" accept="image/*" class="dz-input">
+          <div class="dz-hint" id="pDzHint">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <b>Click karein ya photo yahan drag karein</b>
+            <small>Apni gallery se koi bhi photo (JPG/PNG) chunein</small>
+          </div>
+          <div class="dz-prev hide" id="pDzPrev">
+            <img id="pPrev" alt="">
+            <span id="pDzRemove">✕ Remove</span>
+          </div>
+        </div>
         <label>or image URL / file path (e.g. images/suit1.jpg)</label>
         <input id="pUrl" placeholder="images/suit1.jpg">
-        <img id="pPrev" class="preview hide" alt="">
         <button class="btn" id="saveProd">Add Product</button>
         <button class="btn alt hide" id="cancelEdit">Cancel</button>
       </div>
@@ -163,9 +186,20 @@ b{color:#fff}
       <h2 style="margin-top:22px;font-size:17px">Colors</h2>
       <div id="hColors"></div>
       <h2 style="margin-top:22px;font-size:17px">Photo</h2>
-      <label>Nayi photo upload karein</label><input type="file" id="hFile" accept="image/*">
+      <label>Nayi photo upload karein</label>
+      <div class="dropzone" id="hDrop" style="max-width:420px">
+        <input type="file" id="hFile" accept="image/*" class="dz-input">
+        <div class="dz-hint" id="hDzHint">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b>Click karein ya photo yahan drag karein</b>
+          <small>Apni gallery se koi bhi photo chunein</small>
+        </div>
+        <div class="dz-prev hide" id="hDzPrev">
+          <img id="hPrev" alt="" style="width:120px;height:80px">
+          <span id="hDzRemove">✕ Remove</span>
+        </div>
+      </div>
       <label>ya photo ka path / URL (e.g. images/hero.jpg)</label><input id="hPath" placeholder="Khali = maujooda photo">
-      <img id="hPrev" class="preview hide" alt="" style="width:100%;max-width:420px;height:auto">
       <label>Photo ki roshni (kam = zyada dark): <b id="hBrV">78</b>%</label><input type="range" id="hBr" min="40" max="120" value="78">
       <label>Photo ki position (left ↔ right): <b id="hPosV">50</b>%</label><input type="range" id="hPos" min="0" max="100" value="50">
       <button class="btn" id="saveHero">Save</button>
@@ -270,9 +304,12 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
 
 /* products */
 function resize(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};i.src=r.result};r.readAsDataURL(file)}
-function prev(src){const p=$("pPrev");p.src=src||"";p.classList.toggle("hide",!src)}
+function prev(src){const p=$("pPrev");p.src=src||"";$("pDzHint").classList.toggle("hide",!!src);$("pDzPrev").classList.toggle("hide",!src)}
 $("pFile").onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{imgData=d;prev(d)})};
 $("pUrl").oninput=e=>{imgData="";prev(e.target.value)};
+$("pDzRemove").onclick=e=>{e.stopPropagation();imgData="";$("pFile").value="";$("pUrl").value="";prev("")};
+["dragenter","dragover"].forEach(ev=>$("pDrop").addEventListener(ev,e=>{e.preventDefault();$("pDrop").classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>$("pDrop").addEventListener(ev,e=>{e.preventDefault();$("pDrop").classList.remove("drag")}));
 function clearForm(){editId=null;imgData="";["pName","pPrice","pLink","pUrl","pSale","pDesc"].forEach(i=>$(i).value="");$("pFile").value="";$("pNew").checked=false;prev("");$("formTitle").textContent="Add New Product";$("saveProd").textContent="Add Product";$("cancelEdit").classList.add("hide")}
 $("cancelEdit").onclick=clearForm;
 $("saveProd").onclick=()=>{
@@ -321,7 +358,10 @@ $("savePay").onclick=()=>{readPay();data.payments=data.payments.filter(m=>m.name
 
 /* social + hero */
 $("saveSocial").onclick=()=>{data.social={facebook:$("sFb").value.trim(),instagram:$("sIg").value.trim(),tiktok:$("sTt").value.trim(),youtube:$("sYt").value.trim(),whatsapp:$("sWa").value.trim(),waMessage:$("sMsg").value.trim()};save()};
-function hprev(src){const p=$("hPrev");p.src=src||"";p.classList.toggle("hide",!src)}
+function hprev(src){const p=$("hPrev");p.src=src||"";$("hDzHint").classList.toggle("hide",!!src);$("hDzPrev").classList.toggle("hide",!src)}
+$("hDzRemove").onclick=e=>{e.stopPropagation();heroImgData="";$("hFile").value="";$("hPath").value="";hprev("")};
+["dragenter","dragover"].forEach(ev=>$("hDrop").addEventListener(ev,e=>{e.preventDefault();$("hDrop").classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>$("hDrop").addEventListener(ev,e=>{e.preventDefault();$("hDrop").classList.remove("drag")}));
 function resizeMax(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82))};i.src=r.result};r.readAsDataURL(file)}
 
 /* hero section */
