@@ -64,6 +64,14 @@ b{color:#fff}
 .dz-prev span{pointer-events:auto;background:rgba(255,80,80,.18);color:#ffb3b3;border:1px solid rgba(255,80,80,.4);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;position:relative;z-index:2}
 .dz-prev span:hover{background:rgba(255,80,80,.3)}
 .dz-prev.hide,.dz-hint.hide{display:none}
+.dz-multi{display:flex;flex-wrap:wrap;gap:10px;padding:12px;width:100%;pointer-events:none}
+.dz-multi.hide{display:none}
+.dz-thumb{position:relative;width:76px;height:76px;pointer-events:auto}
+.dz-thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.dz-thumb b{position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px;font-weight:600}
+.dz-thumb span{position:absolute;top:-6px;right:-6px;background:#e35050;color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:2px solid var(--plum2)}
+.dz-add-more{width:76px;height:76px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold-l);font-size:26px;cursor:pointer;pointer-events:auto}
+.dz-add-more:hover{border-color:var(--gold)}
 @media(max-width:600px){.row,.link-row{grid-template-columns:1fr}.top{flex-wrap:wrap;gap:6px}}
 </style>
 </head>
@@ -115,21 +123,21 @@ b{color:#fff}
         </div>
         <div class="row"><div><label>Discount price (optional)</label><input id="pSale" type="number" min="0" placeholder="Khali = sale nahi"></div><div><label>&nbsp;</label><label style="display:flex;gap:8px;align-items:center;color:#fff"><input type="checkbox" id="pNew"> Show in “New In”</label></div></div>
         <label>Description (optional)</label><textarea id="pDesc" rows="2" placeholder="Fabric, colour, size details..."></textarea>
-        <label>Product photo</label>
+        <label>Product photos (4-5 tak, pehli photo main photo hogi)</label>
         <div class="dropzone" id="pDrop">
-          <input type="file" id="pFile" accept="image/*" class="dz-input">
+          <input type="file" id="pFile" accept="image/*" multiple class="dz-input">
           <div class="dz-hint" id="pDzHint">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-            <b>Click karein ya photo yahan drag karein</b>
-            <small>Apni gallery se koi bhi photo (JPG/PNG) chunein</small>
+            <b>Click karein ya photos yahan drag karein</b>
+            <small>Ek saath 1 se 5 photos chun sakte hain</small>
           </div>
-          <div class="dz-prev hide" id="pDzPrev">
-            <img id="pPrev" alt="">
-            <span id="pDzRemove">✕ Remove</span>
-          </div>
+          <div class="dz-multi hide" id="pDzMulti"></div>
         </div>
-        <label>or image URL / file path (e.g. images/suit1.jpg)</label>
-        <input id="pUrl" placeholder="images/suit1.jpg">
+        <label>ya image URL / file path dalein (e.g. images/suit1.jpg)</label>
+        <div style="display:flex;gap:8px">
+          <input id="pUrl" placeholder="images/suit1.jpg" style="flex:1">
+          <button type="button" class="btn alt" id="pUrlAdd" style="width:auto;padding:0 18px">+ Add</button>
+        </div>
         <button class="btn" id="saveProd">Add Product</button>
         <button class="btn alt hide" id="cancelEdit">Cancel</button>
       </div>
@@ -263,7 +271,7 @@ b{color:#fff}
 const PASSWORD = "binimran123";           // ← change this before uploading
 const KEY = "binimran_data";
 const DEFAULT = {"products": [{"id": 1, "name": "Rose Garden Printed Lawn", "price": 4000, "salePrice": 3200, "description": "Soft printed lawn 3-piece suit with a chiffon dupatta. Light and cool for daily wear.", "category": "Lawn", "link": "", "image": "", "isNew": true, "color": ["#f6a5c0", "#c2185b"]}, {"id": 2, "name": "Mint Breeze Lawn Suit", "price": 2900, "salePrice": 0, "description": "Fresh mint color lawn suit with a neat floral print. Very comfortable in summer.", "category": "Lawn", "link": "", "image": "", "isNew": true, "color": ["#a8e6cf", "#2e7d6b"]}, {"id": 3, "name": "Sunshine Digital Lawn", "price": 4400, "salePrice": 3600, "description": "Bright digital print on soft lawn. Comes with a printed dupatta and plain trouser.", "category": "Lawn", "link": "", "image": "", "isNew": false, "color": ["#ffe08a", "#e6a100"]}, {"id": 4, "name": "Classic Cotton Daily Suit", "price": 2500, "salePrice": 0, "description": "Pure cotton suit that is easy to wear and easy to wash. Good for office and home.", "category": "Cotton", "link": "", "image": "", "isNew": false, "color": ["#cfd8dc", "#546e7a"]}, {"id": 5, "name": "Lilac Dream Cotton Suit", "price": 3300, "salePrice": 2800, "description": "Soft lilac cotton with small block prints. Breathable and gentle on the skin.", "category": "Cotton", "link": "", "image": "", "isNew": true, "color": ["#d1b3ff", "#6a1b9a"]}, {"id": 6, "name": "Peach Blossom Cotton", "price": 2700, "salePrice": 0, "description": "Warm peach cotton suit with a simple border. A nice choice for every day.", "category": "Cotton", "link": "", "image": "", "isNew": false, "color": ["#ffcba4", "#d9622b"]}, {"id": 7, "name": "Royal Maroon Embroidered", "price": 8200, "salePrice": 6800, "description": "Rich maroon suit with fine thread embroidery on the front and sleeves. Perfect for parties.", "category": "Embroidered", "link": "", "image": "", "isNew": true, "color": ["#b23a5c", "#4a0d22"]}, {"id": 8, "name": "Golden Pearl Embroidered", "price": 7500, "salePrice": 0, "description": "Elegant suit with gold embroidery and pearl details. Comes with an embroidered dupatta.", "category": "Embroidered", "link": "", "image": "", "isNew": true, "color": ["#f3d9a4", "#a67c00"]}, {"id": 9, "name": "Emerald Festive Suit", "price": 7400, "salePrice": 6200, "description": "Deep green embroidered suit made for Eid and weddings.", "category": "Embroidered", "link": "", "image": "", "isNew": false, "color": ["#7fd1ae", "#0b6e4f"]}, {"id": 10, "name": "Midnight Black Formal", "price": 8900, "salePrice": 0, "description": "Stylish black formal suit with silver work. Looks great at dinners and events.", "category": "Formal", "link": "", "image": "", "isNew": false, "color": ["#5c5470", "#150f1f"]}, {"id": 11, "name": "Blush Pink Formal Gown Suit", "price": 11500, "salePrice": 9800, "description": "Long formal shirt with a flared design and net dupatta. A soft and graceful look.", "category": "Formal", "link": "", "image": "", "isNew": true, "color": ["#ffd1dc", "#c2185b"]}, {"id": 12, "name": "Ivory Bridal Guest Suit", "price": 9200, "salePrice": 0, "description": "Ivory suit with light gold details. A lovely pick for wedding guests.", "category": "Formal", "link": "", "image": "", "isNew": false, "color": ["#fff3e0", "#b08968"]}, {"id": 13, "name": "Cozy Khaddar Winter Suit", "price": 5000, "salePrice": 4200, "description": "Warm khaddar suit with a woolen shawl. Keeps you cozy all winter.", "category": "Winter", "link": "", "image": "", "isNew": true, "color": ["#c9a98a", "#6d4c41"]}, {"id": 14, "name": "Wine Velvet Shawl Suit", "price": 6500, "salePrice": 0, "description": "Soft velvet shirt with a matching shawl. Warm, rich, and stylish.", "category": "Winter", "link": "", "image": "", "isNew": false, "color": ["#a3294f", "#3d0a1d"]}, {"id": 15, "name": "Grey Marina Winter Suit", "price": 5600, "salePrice": 4800, "description": "Smooth marina fabric with a printed shawl. Easy to style and very warm.", "category": "Winter", "link": "", "image": "", "isNew": false, "color": ["#b0bec5", "#37474f"]}, {"id": 16, "name": "Teal Garden Lawn Suit", "price": 3400, "salePrice": 0, "description": "Teal lawn suit with garden flowers. Light, soft, and pretty.", "category": "Lawn", "link": "", "image": "", "isNew": false, "color": ["#80cbc4", "#00695c"]}], "nav": [{"label": "Lawn", "url": "#/shop/Lawn"}, {"label": "Cotton", "url": "#/shop/Cotton"}, {"label": "Embroidered", "url": "#/shop/Embroidered"}, {"label": "Formal", "url": "#/shop/Formal"}, {"label": "Winter", "url": "#/shop/Winter"}, {"label": "New In", "url": "#/shop/new"}, {"label": "Sale", "url": "#/shop/sale"}], "contact": {"email": "harissheikh1817@gmail.com", "phone": "0312-5632506", "address": ""}, "hero": "", "payments": [{"name": "Cash on Delivery", "on": true, "details": ""}, {"name": "Easypaisa", "on": false, "details": ""}, {"name": "JazzCash", "on": false, "details": ""}, {"name": "Bank Transfer", "on": false, "details": ""}], "social": {"facebook": "", "instagram": "", "tiktok": "", "youtube": "", "whatsapp": "", "waMessage": "Assalam o Alaikum! Mujhe Bin Imran ke suits ke bare mein maloom karna hai."}, "heroCfg": {}, "reviews": [{"name": "Ayesha R.", "stars": 5, "show": true, "text": "The fabric is soft and the fit was perfect. I got many compliments!"}, {"name": "Hina M.", "stars": 5, "show": true, "text": "Beautiful designs and the colors look just like the pictures."}, {"name": "Sara K.", "stars": 5, "show": true, "text": "Fast delivery and very good service. I will order again."}], "sheet": {"url": "", "link": ""}, "theme": {"dark": "#8b2c52", "accent": "#b4577a", "gold": "#a1655b", "bg": "#fdf3f1"}};
-let data, editId=null, imgData="", ADMIN_PW="";
+let data, editId=null, imgList=[], ADMIN_PW="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const m=$("msg");m.textContent=t;m.classList.add("show");setTimeout(()=>m.classList.remove("show"),1800)}
@@ -304,19 +312,34 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
 
 /* products */
 function resize(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};i.src=r.result};r.readAsDataURL(file)}
-function prev(src){const p=$("pPrev");p.src=src||"";$("pDzHint").classList.toggle("hide",!!src);$("pDzPrev").classList.toggle("hide",!src)}
-$("pFile").onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{imgData=d;prev(d)})};
-$("pUrl").oninput=e=>{imgData="";prev(e.target.value)};
-$("pDzRemove").onclick=e=>{e.stopPropagation();imgData="";$("pFile").value="";$("pUrl").value="";prev("")};
+function renderThumbs(){
+  const box=$("pDzMulti");
+  const hasAny=imgList.length>0;
+  $("pDzHint").classList.toggle("hide",hasAny);
+  box.classList.toggle("hide",!hasAny);
+  box.innerHTML=imgList.map((src,i)=>`<div class="dz-thumb">${i===0?"<b>Main</b>":""}<img src="${src}" alt=""><span data-rm="${i}">✕</span></div>`).join("")+(imgList.length<5?`<div class="dz-add-more" id="pAddMore">+</div>`:"");
+  box.querySelectorAll("[data-rm]").forEach(s=>s.onclick=e=>{e.stopPropagation();imgList.splice(+s.dataset.rm,1);renderThumbs()});
+  const more=$("pAddMore"); if(more) more.onclick=e=>{e.stopPropagation();$("pFile").click()};
+}
+$("pFile").onchange=e=>{
+  const files=[...e.target.files].slice(0,5-imgList.length);
+  files.forEach(f=>resize(f,d=>{imgList.push(d);renderThumbs()}));
+  e.target.value="";
+};
+$("pUrlAdd").onclick=()=>{
+  const v=$("pUrl").value.trim();
+  if(v&&imgList.length<5){imgList.push(v);$("pUrl").value="";renderThumbs()}
+};
 ["dragenter","dragover"].forEach(ev=>$("pDrop").addEventListener(ev,e=>{e.preventDefault();$("pDrop").classList.add("drag")}));
 ["dragleave","drop"].forEach(ev=>$("pDrop").addEventListener(ev,e=>{e.preventDefault();$("pDrop").classList.remove("drag")}));
-function clearForm(){editId=null;imgData="";["pName","pPrice","pLink","pUrl","pSale","pDesc"].forEach(i=>$(i).value="");$("pFile").value="";$("pNew").checked=false;prev("");$("formTitle").textContent="Add New Product";$("saveProd").textContent="Add Product";$("cancelEdit").classList.add("hide")}
+function clearForm(){editId=null;imgList=[];["pName","pPrice","pLink","pUrl","pSale","pDesc"].forEach(i=>$(i).value="");$("pFile").value="";$("pNew").checked=false;renderThumbs();$("formTitle").textContent="Add New Product";$("saveProd").textContent="Add Product";$("cancelEdit").classList.add("hide")}
 $("cancelEdit").onclick=clearForm;
 $("saveProd").onclick=()=>{
   const name=$("pName").value.trim(),price=Number($("pPrice").value);
   if(!name||!price){alert("Please enter product name and price");return}
-  const p={name,price,salePrice:Number($("pSale").value)||0,description:$("pDesc").value.trim(),isNew:$("pNew").checked,category:$("pCat").value,link:$("pLink").value.trim(),image:imgData||$("pUrl").value.trim()};
-  if(editId){const o=data.products.find(x=>x.id===editId);if(!imgData&&!$("pUrl").value.trim())p.image=o.image;Object.assign(o,p)}
+  const imgs=imgList.slice(0,5);
+  const p={name,price,salePrice:Number($("pSale").value)||0,description:$("pDesc").value.trim(),isNew:$("pNew").checked,category:$("pCat").value,link:$("pLink").value.trim(),image:imgs[0]||"",images:imgs};
+  if(editId){const o=data.products.find(x=>x.id===editId);Object.assign(o,p)}
   else{p.id=Date.now();p.color=["#f6a5c0","#c2185b"];data.products.unshift(p)}
   save();clearForm();render();
 };
@@ -328,7 +351,8 @@ function render(){renderTheme();
   $("list").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{
     const p=data.products.find(x=>x.id==b.dataset.e);editId=p.id;
     $("pName").value=p.name;$("pPrice").value=p.price;$("pCat").value=p.category;$("pLink").value=p.link||"";$("pSale").value=p.salePrice||"";$("pDesc").value=p.description||"";$("pNew").checked=!!p.isNew;
-    $("pUrl").value=p.image&&!p.image.startsWith("data:")?p.image:"";prev(p.image);
+    imgList=Array.isArray(p.images)&&p.images.length?p.images.slice(0,5):(p.image?[p.image]:[]);
+    $("pUrl").value="";renderThumbs();
     $("formTitle").textContent="Edit Product";$("saveProd").textContent="Update Product";$("cancelEdit").classList.remove("hide");scrollTo(0,0)});
   $("list").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{if(confirm("Delete this product?")){data.products=data.products.filter(x=>x.id!=b.dataset.d);save();render()}});
   renderNav();

@@ -169,13 +169,19 @@ function shop(key, query) {
 }
 let shopList = [];
 
+let galImgs = [];
 function product(id) {
   const p = PRODUCTS.find(x => x.id === +id);
   if (!p) return `<div class="empty"><h3>Product not found</h3><a class="btn" href="#/shop">Back to shop</a></div>`;
   const more = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  const imgs = (p.images && p.images.length ? p.images : (p.img ? [p.img] : []));
+  galImgs = imgs;
   return `<div class="wrap">
     <div class="detail">
-      <div class="pic">${isSale(p) ? '<span class="badge">SALE</span>' : ''}${pic(p)}</div>
+      <div class="gal">
+        ${imgs.length > 1 ? `<div class="gal-thumbs">${imgs.map((src, i) => `<button class="gal-thumb${i === 0 ? ' on' : ''}" data-gidx="${i}"><img src="${src}" alt="${p.name} ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
+        <div class="pic gal-main" id="galMain">${isSale(p) ? '<span class="badge">SALE</span>' : ''}${imgs.length ? `<img src="${imgs[0]}" alt="${p.name}" loading="lazy">` : pic(p)}</div>
+      </div>
       <div>
         <small style="color:var(--muted);text-transform:uppercase;letter-spacing:2px">${p.cat}</small>
         <h1>${p.name}</h1>
@@ -383,6 +389,15 @@ document.addEventListener('click', e => {
   if (t.dataset.add) addToCart(+t.dataset.add);
   else if (t.dataset.buy) buyNow(+t.dataset.buy);
   else if (t.dataset.wish) { toggleWish(+t.dataset.wish); if (location.hash.startsWith('#/wishlist') || location.hash.startsWith('#/product')) route(); else document.querySelectorAll(`[data-wish="${t.dataset.wish}"]`).forEach(b => { if (b.classList.contains('heart')) b.textContent = wish.includes(+t.dataset.wish) ? '♥' : '♡'; }); }
+  else if (t.hasAttribute('data-gidx')) {
+    const src = galImgs[+t.dataset.gidx];
+    const main = $('#galMain');
+    if (src && main) {
+      const badge = main.querySelector('.badge');
+      main.innerHTML = (badge ? badge.outerHTML : '') + `<img src="${src}" alt="" loading="lazy">`;
+      document.querySelectorAll('.gal-thumb').forEach(x => x.classList.toggle('on', x === t));
+    }
+  }
   else if (t.dataset.size) { document.querySelectorAll('#sizes button').forEach(b => b.classList.remove('on')); t.classList.add('on'); }
   else if (t.id === 'addDetail') { const s = $('#sizes .on'); addToCart(+t.dataset.id, s ? s.dataset.size : 'M'); }
   else if (t.id === 'buyDetail') { const s = $('#sizes .on'); buyNow(+t.dataset.id, s ? s.dataset.size : 'M'); }

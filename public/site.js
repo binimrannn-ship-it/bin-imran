@@ -20,7 +20,7 @@ const Site = (() => {
   const wa = n => { n = String(n || '').replace(/\D/g, ''); return n.startsWith('0') ? '92' + n.slice(1) : n; };
   function merge(d) {
     PRODUCTS.length = 0;
-    PRODUCTS.push(...d.products.map(p => { const o = +p.price, s = +p.salePrice, sale = s > 0 && s < o; return { id: p.id, name: p.name, cat: p.category, price: sale ? s : o, oldPrice: sale ? o : 0, isNew: !!p.isNew, color: p.color || ['#f6a5c0', '#c2185b'], img: p.image || '', desc: p.description || '' }; }));
+    PRODUCTS.push(...d.products.map(p => { const o = +p.price, s = +p.salePrice, sale = s > 0 && s < o; return { id: p.id, name: p.name, cat: p.category, price: sale ? s : o, oldPrice: sale ? o : 0, isNew: !!p.isNew, color: p.color || ['#f6a5c0', '#c2185b'], img: p.image || '', images: Array.isArray(p.images) ? p.images.filter(Boolean).slice(0, 5) : (p.image ? [p.image] : []), desc: p.description || '' }; }));
     if (d.theme) { Object.assign(THEME, d.theme); applyTheme(THEME); }
     const c = d.contact || {}, so = d.social || {};
     if (c.email) SITE.email = c.email; if (c.phone) SITE.phone = c.phone;
