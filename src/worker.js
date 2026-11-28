@@ -93,6 +93,62 @@ export default {
       return out({ ok: true });
     }
 
+    // Serves a single product photo as a real image file (so Facebook/Google
+    // feeds can fetch it) even though the admin panel stores photos as data: URIs.
+    if (path.startsWith('/img/')) {
+      if (req.method !== 'GET') return out({ error: 'Method not allowed' }, 405);
+      const id = parseInt(path.slice('/img/'.length), 10);
+      const n = parseInt(url.searchParams.get('n') || '0', 10) || 0;
+      if (!Number.isInteger(id)) return out({ error: 'Not found' }, 404);
+      let cfg; try { cfg = JSON.parse((await env.STORE.get('config')) || 'null'); } catch { cfg = null; }
+      const products = cfg && Array.isArray(cfg.products) ? cfg.products : [];
+      const p = products.find(x => x.id === id);
+      if (!p) return out({ error: 'Not found' }, 404);
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const src = imgs[n] || imgs[0];
+      if (!src) return out({ error: 'No image' }, 404);
+      if (src.startsWith('data:')) {
+        const m = src.match(/^data:([^;]+);base64,([\s\S]*)$/);
+        if (!m) return out({ error: 'Bad image data' }, 500);
+        const bin = atob(m[2]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=86400' } });
+      }
+      const target = /^https?:\/\//.test(src) ? src : url.origin + '/' + src.replace(/^\/+/, '');
+      return Response.redirect(target, 302);
+    }
+
+    // Facebook/Instagram catalog feed (Commerce Manager -> Data Feed -> this URL).
+    if (path === '/feed.csv') {
+      if (req.method !== 'GET') return out({ error: 'Method not allowed' }, 405);
+      let cfg; try { cfg = JSON.parse((await env.STORE.get('config')) || 'null'); } catch { cfg = null; }
+      const products = cfg && Array.isArray(cfg.products) ? cfg.products : [];
+      const base = url.origin;
+      const csv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+      const header = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'additional_image_link', 'brand'];
+      const rows = [header.map(csv).join(',')];
+      for (const p of products) {
+        const price = (Number(p.salePrice) > 0 && Number(p.salePrice) < Number(p.price)) ? p.salePrice : p.price;
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+        const mainImg = imgs.length ? base + '/img/' + p.id : '';
+        const extra = imgs.slice(1, 5).map((_, i) => base + '/img/' + p.id + '?n=' + (i + 1)).join(',');
+        rows.push([
+          p.id,
+          p.name,
+          p.description || p.name,
+          'in stock',
+          'new',
+          Number(price || 0) + ' PKR',
+          base + '/#/product/' + p.id,
+          mainImg,
+          extra,
+          'Bin Imran'
+        ].map(csv).join(','));
+      }
+      return new Response(rows.join('\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+    }
+
     if (path === '/api/login') {
       if (req.method !== 'POST') return out({ error: 'Method not allowed' }, 405);
       if (!env.ADMIN_PASSWORD) return out({ error: 'ADMIN_PASSWORD is not set in Cloudflare' }, 500);
