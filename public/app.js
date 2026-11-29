@@ -173,6 +173,7 @@ let galImgs = [];
 function product(id) {
   const p = PRODUCTS.find(x => x.id === +id);
   if (!p) return `<div class="empty"><h3>Product not found</h3><a class="btn" href="#/shop">Back to shop</a></div>`;
+  pixel('ViewContent', { content_name: p.name, content_ids: [p.id], content_type: 'product', value: p.price, currency: 'PKR' });
   const more = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   const imgs = (p.images && p.images.length ? p.images : (p.img ? [p.img] : []));
   galImgs = imgs;
