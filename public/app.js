@@ -430,7 +430,6 @@ $('#searchForm').addEventListener('submit', e => {
 (function init() {
   $('#fEmail').textContent = '✉ ' + SITE.email;
   $('#fPhone').textContent = '📞 ' + SITE.phone;
-  $('#fYear').textContent = SITE.year;
   $('#waFloat').href = 'https://wa.me/' + SITE.whatsapp + (SITE.waMessage ? '?text=' + encodeURIComponent(SITE.waMessage) : '');
   if (SITE.nav) $('#menu').innerHTML = SITE.nav.map(n => `<a href="${n.url}"${n.label === 'Sale' ? ' class="hot"' : ''}>${n.label}</a>`).join('');
   $('#catbar').innerHTML = '<a href="#/">Home</a>' + $('#menu').innerHTML;
