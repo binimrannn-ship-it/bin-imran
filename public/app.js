@@ -433,8 +433,7 @@ $('#searchForm').addEventListener('submit', e => {
   $('#waFloat').href = 'https://wa.me/' + SITE.whatsapp + (SITE.waMessage ? '?text=' + encodeURIComponent(SITE.waMessage) : '');
   if (SITE.nav) $('#menu').innerHTML = SITE.nav.map(n => `<a href="${n.url}"${n.label === 'Sale' ? ' class="hot"' : ''}>${n.label}</a>`).join('');
   $('#catbar').innerHTML = '<a href="#/">Home</a>' + $('#menu').innerHTML;
-  const topMsgs = ['Free Delivery on Orders Over ' + rs(SITE.freeDeliveryOver), 'Easy Exchange', 'Cash on Delivery', ...KEYWORDS];
-  $('#topMsg').innerHTML = [...topMsgs, ...topMsgs].map(m => `<span>${m}</span>`).join('');
+  $('#topMsg').innerHTML = `<span>Free Delivery on Orders Over ${rs(SITE.freeDeliveryOver)}</span>`;
   if (SITE.address) $('#fAddress').textContent = '📍 ' + SITE.address;
   const so = SITE.social || {};
   $('#fSocial').innerHTML = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']].filter(([k]) => so[k]).map(([k, l]) => `<a href="${so[k]}" target="_blank" rel="noopener">${l}</a>`).join('');

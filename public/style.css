@@ -408,8 +408,8 @@ table.size td{padding:11px;text-align:center;border-bottom:1px solid var(--line)
 .hero:has(.hero-photo) .perks{background:rgba(255,255,255,.8)}
 
 /* ===== HEADER v3: logo left | search + menu centre | icons right ===== */
-.topmsg{background:var(--plum);color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0}
-.topmsg-track{display:inline-flex;gap:0;animation:kwscroll 28s linear infinite}
+.topmsg{background:var(--plum);color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;text-align:center}
+.topmsg-track{display:inline-flex;gap:0;animation:none}
 .topmsg-track span{flex-shrink:0;padding:0 22px;font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;position:relative}
 .topmsg-track span::after{content:"✦";position:absolute;right:-1px;color:var(--gold);font-size:10px}
 .header{grid-template-columns:auto 1fr auto;gap:28px;padding:14px 5% 0}
@@ -507,3 +507,6 @@ table.size td{padding:11px;text-align:center;border-bottom:1px solid var(--line)
 #splash small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--muted)}
 #splash.hide{opacity:0;pointer-events:none}
 body:has(#splash){overflow:hidden}
+
+/* Search bar removed from the site */
+.searchbar,.searchbar.open,#searchBtn{display:none!important}
