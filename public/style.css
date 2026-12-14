@@ -390,8 +390,8 @@ table.size td{padding:11px;text-align:center;border-bottom:1px solid var(--line)
 @media(max-width:860px){
   .hero-photo{position:static;width:100%;height:46vh;opacity:1;-webkit-mask-image:none;mask-image:none;background:url('images/hero.jpg') 62% 22%/cover no-repeat;border-radius:0 0 28px 28px}
   .hero:has(.hero-photo) .wrap{min-height:0;align-content:start;text-align:left;padding-top:24px;padding-bottom:30px}
-  .hero:has(.hero-photo) .hero-copy{max-width:none;align-items:flex-start;position:relative}
-  .hero:has(.hero-photo) .hero-copy .btn{align-self:flex-start;position:absolute;top:-134px;left:0;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .hero:has(.hero-photo) .hero-copy{max-width:none;align-items:flex-start}
+  .hero:has(.hero-photo) .hero-copy .btn{align-self:flex-start;order:-1;margin-bottom:18px}
   .hero:has(.hero-photo) h1,.hero:has(.hero-photo) p,.hero:has(.hero-photo) .eyebrow{color:var(--plum)}
   .hero:has(.hero-photo) p{color:var(--text);margin-inline:0;max-width:300px}
 }
